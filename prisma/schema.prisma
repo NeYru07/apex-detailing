@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ServiceCategory {
+  FILM
+  POLISHING
+  CLEANING
+  SOUNDPROOF
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+}
+
+model Service {
+  id          String          @id @default(cuid())
+  title       String
+  category    ServiceCategory
+  description String
+  priceClass1 Int
+  priceClass2 Int
+  priceClass3 Int
+  duration    String
+  isPopular   Boolean         @default(false)
+
+  @@index([category])
+}
+
+model PortfolioCase {
+  id          String   @id @default(cuid())
+  carTitle    String
+  category    String
+  workSummary String
+  materials   String
+  imageUrl    String
+  createdAt   DateTime @default(now())
+
+  @@index([category, createdAt])
+}
+
+model Booking {
+  id               String        @id @default(cuid())
+  customerName     String
+  phone            String
+  carModel         String
+  selectedServices String
+  estimatedPrice   Int?
+  status           BookingStatus @default(NEW)
+  createdAt        DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
