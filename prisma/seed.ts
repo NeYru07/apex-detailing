@@ -80,13 +80,72 @@ const services: Prisma.ServiceCreateManyInput[] = [
   },
 ];
 
+const LEGACY_DEMO_TITLES = [
+  "BMW M4 Competition",
+  "BMW M4 (F82)",
+  "Ferrari 488 GTB",
+  "Lamborghini Urus",
+];
+
+const demoCases: Prisma.PortfolioCaseCreateManyInput[] = [
+  {
+    carTitle: "BMW M4 (G82)",
+    category: "film",
+    workSummary: "Оклейка зон риска PPF-плёнкой, полировка перед оклейкой",
+    materials: "Llumar",
+    duration: "3 дня",
+    imageUrl: "/portfolio/bmw-m4-g82.jpg",
+  },
+  {
+    carTitle: "Ferrari 488",
+    category: "polishing",
+    workSummary: "Восстановительная полировка и керамика в 2 слоя",
+    materials: "Нанокерамика, 2 слоя",
+    duration: "3 дня",
+    imageUrl: "/portfolio/ferrari-488.jpg",
+  },
+  {
+    carTitle: "Lamborghini Huracán",
+    category: "film",
+    workSummary: "Полная защитная оклейка кузова",
+    materials: "SunTek",
+    duration: "7 дней",
+    imageUrl: "/portfolio/lamborghini-huracan.jpg",
+  },
+  {
+    carTitle: "Zeekr 001",
+    category: "soundproof",
+    workSummary: "Шумоизоляция дверей, пола и арок",
+    materials: "Krytex",
+    duration: "4 дня",
+    imageUrl: "/portfolio/zeekr-001.jpg",
+  },
+  {
+    carTitle: "Porsche Cayenne",
+    category: "cleaning",
+    workSummary: "Глубокая химчистка салона: сиденья, потолок, ковры",
+    materials: "Профессиональная химия",
+    duration: "1 день",
+    imageUrl: "/portfolio/porsche-cayenne.jpg",
+  },
+];
+
 async function main() {
-  if ((await prisma.service.count()) > 0) {
-    console.log("Services already seeded, skipping");
-    return;
+  if ((await prisma.service.count()) === 0) {
+    await prisma.service.createMany({ data: services });
+    console.log(`Seeded ${services.length} services`);
   }
-  await prisma.service.createMany({ data: services });
-  console.log(`Seeded ${services.length} services`);
+
+  // Демо-кейсы пересоздаются при каждом сиде; реальные кейсы с другими названиями не трогаем
+  await prisma.portfolioCase.deleteMany({
+    where: {
+      carTitle: {
+        in: [...LEGACY_DEMO_TITLES, ...demoCases.map((c) => c.carTitle)],
+      },
+    },
+  });
+  await prisma.portfolioCase.createMany({ data: demoCases });
+  console.log(`Seeded ${demoCases.length} demo cases`);
 }
 
 main()

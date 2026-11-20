@@ -42,6 +42,7 @@ model PortfolioCase {
   category    String
   workSummary String
   materials   String
+  duration    String?
   imageUrl    String
   createdAt   DateTime @default(now())
 

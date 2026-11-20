@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { totalPrice, type CarClass } from "@/lib/pricing";
 import { bookingSchema } from "@/lib/validation";
+import { EXCLUSIVE_CATEGORIES } from "@/lib/service-categories";
 
 export interface BookingState {
   status: "idle" | "success" | "error";
@@ -65,6 +66,16 @@ export async function createBooking(
       status: "error",
       message: "Часть услуг больше недоступна. Обновите страницу.",
     };
+
+    const hasExclusiveClash = EXCLUSIVE_CATEGORIES.some(
+      (category) => services.filter((s) => s.category === category).length > 1,
+    );
+    if (hasExclusiveClash) {
+      return {
+        status: "error",
+        message: "Выберите один вариант оклейки: варианты нельзя сочетать.",
+      };
+    }
   }
 
   const selectedServices = services.length
