@@ -5,6 +5,7 @@ import { Process } from "@/components/home/Process";
 import { LatestWorks } from "@/components/home/LatestWorks";
 import { ConsultationSection } from "@/components/home/ConsultationSection";
 
+export const revalidate = 60;
 
 export default function HomePage() {
   return (
