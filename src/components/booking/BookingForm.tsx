@@ -5,6 +5,8 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { createBooking, type BookingState } from "@/app/actions/booking";
 import { CAR_CLASS_LABEL, formatRub } from "@/lib/pricing";
 import type { BookingPrefill } from "./BookingProvider";
+import { SITE } from "@/lib/site";
+import { PhoneInput } from "./PhoneInput";
 
 const initialState: BookingState = { status: "idle" };
 
@@ -90,18 +92,11 @@ export function BookingForm({
           placeholder="Алексей"
           required
           className={inputCls}
+          defaultValue={state.values?.customerName}
         />
       </Field>
       <Field label="Телефон" error={state.fieldErrors?.phone}>
-        <input
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          inputMode="tel"
-          placeholder="+7 999 123-45-67"
-          required
-          className={inputCls}
-        />
+        <PhoneInput name="phone" required className={inputCls} />
       </Field>
       <Field label="Автомобиль" error={state.fieldErrors?.carModel}>
         <input
@@ -109,6 +104,7 @@ export function BookingForm({
           placeholder="BMW M5 Competition"
           required
           className={inputCls}
+          defaultValue={state.values?.carModel}
         />
       </Field>
 
@@ -127,7 +123,9 @@ export function BookingForm({
         {pending ? "Отправляем…" : "Отправить заявку"}
       </button>
       <p className="text-center text-xs text-zinc-500">
-        Нажимая кнопку, вы соглашаетесь на обработку персональных данных.
+        {SITE.demo.enabled
+          ? "Демо-сайт: не вводите реальные персональные данные."
+          : "Нажимая кнопку, вы соглашаетесь на обработку персональных данных."}
       </p>
     </form>
   );

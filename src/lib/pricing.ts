@@ -34,4 +34,4 @@ export function totalPrice(
 }
 
 const rub = new Intl.NumberFormat("ru-RU");
-export const formatRub = (value: number) => `${rub.format(value)} ₽`;
+export const formatRub = (value: number) => `от ${rub.format(value)} ₽`;

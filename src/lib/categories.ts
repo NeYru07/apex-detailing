@@ -15,3 +15,8 @@ export const isCategorySlug = (
   value: unknown,
 ): value is PortfolioCategorySlug =>
   PORTFOLIO_CATEGORIES.some((c) => c.slug === value);
+
+export const CATEGORY_SLUGS = PORTFOLIO_CATEGORIES.map((c) => c.slug) as [
+  PortfolioCategorySlug,
+  ...PortfolioCategorySlug[],
+];

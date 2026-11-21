@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -40,9 +41,13 @@ export default function RootLayout({
           className="ambient pointer-events-none fixed inset-0 -z-10"
         />
         <Providers>
-          <Header />
+          <HideOnAdmin>
+            <Header />
+          </HideOnAdmin>
           <main className="min-h-dvh">{children}</main>
-          <Footer />
+          <HideOnAdmin>
+            <Footer />
+          </HideOnAdmin>
         </Providers>
       </body>
     </html>
