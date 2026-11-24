@@ -1,7 +1,8 @@
 import { categoryLabel } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
-import { CaseCreateForm } from "./CaseCreateForm";
+import { CaseForm } from "./CaseForm";
 import { CasesList } from "./CasesList";
+import { ServiceCreateForm } from "./ServiceCreateForm";
 import { ServiceForm } from "./ServiceForm";
 
 export async function ContentTab() {
@@ -17,10 +18,13 @@ export async function ContentTab() {
       <section>
         <h2 className="font-display text-xl">Услуги и цены</h2>
         <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-          Название не редактируется: по нему главная находит услуги для
-          комплексов. Удаление услуги убирает её из калькулятора и прайса;
-          старые заявки сохраняют название как текст.
+          Название существующей услуги не редактируется: по нему главная находит
+          услуги для комплексов. Удаление убирает услугу из калькулятора и
+          прайса; старые заявки сохраняют название как текст.
         </p>
+        <div className="mt-6">
+          <ServiceCreateForm />
+        </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {services.map((s) => (
             <ServiceForm key={s.id} service={s} />
@@ -30,12 +34,16 @@ export async function ContentTab() {
 
       <section className="space-y-6">
         <h2 className="font-display text-xl">Портфолио</h2>
-        <CaseCreateForm />
+        <CaseForm />
         <CasesList
           cases={cases.map((c) => ({
             id: c.id,
             carTitle: c.carTitle,
+            category: c.category,
             categoryLabel: categoryLabel(c.category),
+            workSummary: c.workSummary,
+            materials: c.materials,
+            duration: c.duration ?? "",
             imageUrl: c.imageUrl,
           }))}
         />

@@ -1,5 +1,14 @@
 import type { Metadata } from "next";
-import { CheckCircle2, Clock, FileText, Mail, MapPin, Phone, ShieldCheck, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock,
+  FileText,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  XCircle,
+} from "lucide-react";
 import { BookingButton } from "@/components/booking/BookingButton";
 import { InfoCard } from "@/components/contacts/InfoCard";
 import { MapEmbed } from "@/components/contacts/MapEmbed";
@@ -10,13 +19,23 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "О студии и контакты",
-  description: "Адрес бокса, график работы, материалы, условия гарантии и реквизиты APEX DETAILING.",
+  description:
+    "Адрес бокса, график работы, материалы, условия гарантии и реквизиты APEX DETAILING.",
 };
 
 const MATERIALS = [
-  { name: "Llumar", text: "Защитные плёнки для кузова. Подбираем линейку под задачу: от зон риска до полной оклейки." },
-  { name: "SunTek", text: "Полиуретановые плёнки премиум-класса для долговременной защиты лакокрасочного покрытия." },
-  { name: "Krytex", text: "Материалы для защитной оклейки и обработки автомобиля, которые мы применяем в работе." },
+  {
+    name: "Llumar",
+    text: "Защитные плёнки для кузова. Подбираем линейку под задачу: от зон риска до полной оклейки.",
+  },
+  {
+    name: "SunTek",
+    text: "Полиуретановые плёнки премиум-класса для долговременной защиты лакокрасочного покрытия.",
+  },
+  {
+    name: "Krytex",
+    text: "Материалы для защитной оклейки и обработки автомобиля, которые мы применяем в работе.",
+  },
 ];
 
 const WARRANTY = {
@@ -41,30 +60,42 @@ export default function ContactsPage() {
   return (
     <div className="mx-auto max-w-7xl px-6 pb-28 pt-36">
       <Reveal>
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">О студии и контакты</p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl leading-tight sm:text-5xl">
-          Приезжайте в бокс <span className="text-zinc-400">или запишитесь онлайн</span>
+        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
+          О студии и контакты
+        </p>
+        <h1 className="mt-4 max-w-3xl font-serif text-5xl font-medium leading-[1.02] sm:text-6xl">
+          Приезжайте в бокс{" "}
+          <span className="text-zinc-400">или запишитесь онлайн</span>
         </h1>
         <p className="mt-5 max-w-xl text-zinc-400">
-          Работаем по предварительной записи: так мы гарантируем место в боксе и время на ваш автомобиль.
+          Работаем по предварительной записи: так мы гарантируем место в боксе и
+          время на ваш автомобиль.
         </p>
       </Reveal>
 
       <section className="mt-14 grid gap-6 lg:grid-cols-[420px_1fr]">
         <Reveal className="space-y-4">
           <InfoCard icon={MapPin} title="Адрес">
-            <p>{SITE.address.city}, {SITE.address.street}</p>
+            <p>
+              {SITE.address.city}, {SITE.address.street}
+            </p>
             <p className="mt-1 text-zinc-400">{SITE.address.note}</p>
           </InfoCard>
 
           <InfoCard icon={Phone} title="Телефон">
-            <a href={`tel:${SITE.phone.href}`} className="transition hover:text-accent">
+            <a
+              href={`tel:${SITE.phone.href}`}
+              className="transition hover:text-accent"
+            >
               {SITE.phone.display}
             </a>
           </InfoCard>
 
           <InfoCard icon={Mail} title="Почта">
-            <a href={`mailto:${SITE.email}`} className="transition hover:text-accent">
+            <a
+              href={`mailto:${SITE.email}`}
+              className="transition hover:text-accent"
+            >
               {SITE.email}
             </a>
           </InfoCard>
@@ -104,8 +135,12 @@ export default function ContactsPage() {
             <Reveal key={m.name} delay={i * 0.08} className="h-full">
               <SpotlightCard>
                 <div className="p-7">
-                  <p className="font-display text-2xl tracking-wide">{m.name}</p>
-                  <p className="mt-4 text-sm leading-relaxed text-zinc-400">{m.text}</p>
+                  <p className="font-display text-2xl tracking-wide">
+                    {m.name}
+                  </p>
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-400">
+                    {m.text}
+                  </p>
                 </div>
               </SpotlightCard>
             </Reveal>
@@ -120,9 +155,24 @@ export default function ContactsPage() {
           subtitle="Срок зависит от материала и вида работ и фиксируется в договоре."
         />
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          <WarrantyCard icon={CheckCircle2} tone="accent" title="Что покрывает гарантия" items={WARRANTY.covered} />
-          <WarrantyCard icon={XCircle} tone="muted" title="Что не покрывается" items={WARRANTY.excluded} />
-          <WarrantyCard icon={ShieldCheck} tone="accent" title="Как сохранить гарантию" items={WARRANTY.keep} />
+          <WarrantyCard
+            icon={CheckCircle2}
+            tone="accent"
+            title="Что покрывает гарантия"
+            items={WARRANTY.covered}
+          />
+          <WarrantyCard
+            icon={XCircle}
+            tone="muted"
+            title="Что не покрывается"
+            items={WARRANTY.excluded}
+          />
+          <WarrantyCard
+            icon={ShieldCheck}
+            tone="accent"
+            title="Как сохранить гарантию"
+            items={WARRANTY.keep}
+          />
         </div>
       </section>
 
@@ -135,8 +185,13 @@ export default function ContactsPage() {
             </h2>
             <dl className="mt-6 grid gap-x-10 gap-y-4 text-sm sm:grid-cols-2">
               {SITE.requisites.map((r) => (
-                <div key={r.label} className="flex flex-col gap-1 border-b border-white/5 pb-3">
-                  <dt className="text-xs uppercase tracking-[0.2em] text-zinc-500">{r.label}</dt>
+                <div
+                  key={r.label}
+                  className="flex flex-col gap-1 border-b border-white/5 pb-3"
+                >
+                  <dt className="text-xs uppercase tracking-[0.2em] text-zinc-500">
+                    {r.label}
+                  </dt>
                   <dd className="text-zinc-200">{r.value}</dd>
                 </div>
               ))}

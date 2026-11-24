@@ -22,7 +22,7 @@ export function ConsultationSection() {
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
               Консультация
             </p>
-            <h2 className="mt-4 font-display text-3xl leading-tight sm:text-4xl">
+            <h2 className="mt-4 font-serif text-4xl font-medium leading-[1.05] sm:text-5xl">
               Подберём комплекс под ваш автомобиль
             </h2>
             <ul className="mt-8 space-y-4">

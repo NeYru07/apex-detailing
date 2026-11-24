@@ -1,9 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Swiper as SwiperType } from "swiper";
+import { A11y, Keyboard } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
 import { CoverImage } from "@/components/ui/CoverImage";
 
 export interface WorkSlide {
@@ -20,57 +24,25 @@ const arrowCls =
   "disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
 
 export function WorksSlider({ slides }: { slides: WorkSlide[] }) {
-  const trackRef = useRef<HTMLUListElement>(null);
+  const swiperRef = useRef<SwiperType | null>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
-  const update = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft < max - 4);
+  /** Состояние кнопок и индикатор прогресса: из актуального состояния Swiper */
+  const sync = (s: SwiperType) => {
+    setAtStart(s.isBeginning);
+    setAtEnd(s.isEnd);
 
     const thumb = thumbRef.current;
     if (thumb) {
-      const visible = max > 0 ? el.clientWidth / el.scrollWidth : 1;
-      const progress = max > 0 ? el.scrollLeft / max : 0;
+      const perView = Number(s.params.slidesPerView) || 1;
+      const visible = Math.min(1, perView / Math.max(1, s.slides.length));
       thumb.style.width = `${visible * 100}%`;
-      thumb.style.transform = `translateX(${progress * (1 / visible - 1) * 100}%)`;
+      thumb.style.transform = `translateX(${s.progress * (1 / visible - 1) * 100}%)`;
     }
-  }, []);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      el.removeEventListener("scroll", onScroll);
-      observer.disconnect();
-    };
-  }, [update]);
-
-  const scrollByCard = (direction: 1 | -1) => {
-    const el = trackRef.current;
-    const card = el?.firstElementChild as HTMLElement | null;
-    if (!el || !card) return;
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    el.scrollBy({
-      left: direction * (card.offsetWidth + gap),
-      behavior: reduceMotion ? "auto" : "smooth",
-    });
   };
 
   return (
@@ -79,42 +51,67 @@ export function WorksSlider({ slides }: { slides: WorkSlide[] }) {
       aria-roledescription="карусель"
       aria-label="Свежие работы"
     >
-      <ul
-        ref={trackRef}
-        className="-mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pb-2 [scroll-padding-inline:1.5rem] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      {/* Обёртка даёт «выглядывающим» слайдам место за границей контейнера */}
+      <div
+        className={`-mx-6 overflow-x-clip px-6 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
       >
-        {slides.map((s) => (
-          <li
-            key={s.id}
-            className="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
-          >
-            <Link
-              href={s.href}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-zinc-900"
-            >
-              <CoverImage
-                src={s.imageUrl}
-                alt={`${s.carTitle}: ${s.categoryLabel}`}
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 82vw"
-                className="object-cover transition duration-700 group-hover:scale-105"
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/30 to-transparent"
-              />
-              <div className="absolute inset-x-0 bottom-0 p-6">
-                <span className="glass rounded-full px-3 py-1 text-[11px] text-zinc-200">
-                  {s.categoryLabel}
-                </span>
-                <h3 className="mt-3 font-display text-lg">{s.carTitle}</h3>
-                <p className="mt-1 line-clamp-2 text-sm text-zinc-400">
-                  {s.workSummary}
-                </p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+        <Swiper
+          modules={[A11y, Keyboard]}
+          style={{ overflow: "visible" }}
+          grabCursor
+          speed={reduceMotion ? 0 : 450}
+          slidesPerView={1.15}
+          spaceBetween={20}
+          breakpoints={{
+            640: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+          }}
+          keyboard={{ enabled: true, onlyInViewport: true }}
+          a11y={{
+            prevSlideMessage: "Предыдущая работа",
+            nextSlideMessage: "Следующая работа",
+          }}
+          onSwiper={(s) => {
+            swiperRef.current = s;
+            sync(s);
+            setReady(true);
+          }}
+          onSlideChange={sync}
+          onProgress={sync}
+          onBreakpoint={sync}
+          onResize={sync}
+        >
+          {slides.map((s) => (
+            <SwiperSlide key={s.id}>
+              <Link
+                href={s.href}
+                draggable={false}
+                className="group relative block aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-zinc-900"
+              >
+                <CoverImage
+                  src={s.imageUrl}
+                  alt={`${s.carTitle}: ${s.categoryLabel}`}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 82vw"
+                  className="object-cover transition duration-700 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/30 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <span className="glass rounded-full px-3 py-1 text-[11px] text-zinc-200">
+                    {s.categoryLabel}
+                  </span>
+                  <h3 className="mt-3 font-display text-lg">{s.carTitle}</h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-zinc-400">
+                    {s.workSummary}
+                  </p>
+                </div>
+              </Link>
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </div>
 
       <div className="mt-6 flex items-center gap-6">
         <div
@@ -130,8 +127,8 @@ export function WorksSlider({ slides }: { slides: WorkSlide[] }) {
           <button
             type="button"
             aria-label="Предыдущие работы"
-            disabled={!canPrev}
-            onClick={() => scrollByCard(-1)}
+            disabled={atStart}
+            onClick={() => swiperRef.current?.slidePrev()}
             className={arrowCls}
           >
             <ChevronLeft className="size-5" aria-hidden />
@@ -139,8 +136,8 @@ export function WorksSlider({ slides }: { slides: WorkSlide[] }) {
           <button
             type="button"
             aria-label="Следующие работы"
-            disabled={!canNext}
-            onClick={() => scrollByCard(1)}
+            disabled={atEnd}
+            onClick={() => swiperRef.current?.slideNext()}
             className={arrowCls}
           >
             <ChevronRight className="size-5" aria-hidden />

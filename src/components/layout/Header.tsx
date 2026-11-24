@@ -30,7 +30,7 @@ export function Header() {
   const [openFor, setOpenFor] = useState<string | null>(null);
   const menuOpen = openFor === pathname;
 
-  const { scrollY } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
 
   useEffect(() => {
@@ -57,17 +57,18 @@ export function Header() {
             scrolled ? "opacity-100" : "opacity-0"
           }`}
         />
+        <motion.div
+          aria-hidden
+          style={{ scaleX: scrollYProgress }}
+          className="absolute inset-x-8 bottom-0 h-px origin-left bg-linear-to-r from-accent-light to-accent-strong"
+        />
 
         <Link
           href="/"
           className="relative flex items-center gap-2.5"
           aria-label="APEX DETAILING, на главную"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-6 text-accent drop-shadow-[0_0_8px_rgb(34_211_238/0.7)]"
-            aria-hidden
-          >
+          <svg viewBox="0 0 24 24" className="size-6 text-accent" aria-hidden>
             <path d="M12 3 3 20h4l5-10 5 10h4L12 3Z" fill="currentColor" />
           </svg>
           <span className="font-display text-sm tracking-[0.2em] sm:text-base">
@@ -112,7 +113,7 @@ export function Header() {
         <div className="relative flex items-center gap-2">
           <BookingButton
             prefill={{ topic: "Консультация" }}
-            className="btn-shine hidden rounded-full bg-linear-to-b from-accent to-accent-strong px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_0_24px_-4px_rgb(34_211_238/0.6)] transition hover:shadow-[0_0_32px_-2px_rgb(34_211_238/0.85)] active:scale-95 sm:inline-flex"
+            className="btn-shine hidden rounded-full bg-linear-to-b from-accent to-accent-strong px-5 py-2.5 text-sm font-semibold text-zinc-950 active:scale-95 shadow-glow transition hover:shadow-glow-lg sm:inline-flex"
           >
             Записаться
           </BookingButton>

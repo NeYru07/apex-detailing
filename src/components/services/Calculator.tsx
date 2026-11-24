@@ -14,7 +14,7 @@ import {
   totalPrice,
   type CarClass,
 } from "@/lib/pricing";
-import { groupByCategory, isExclusiveCategory } from "@/lib/service-categories";
+import { groupByCategory, splitByExclusivity } from "@/lib/service-categories";
 
 const CLASSES = [
   { value: 1, icon: Car, title: "I класс", hint: "Седаны, хэтчбеки" },
@@ -54,13 +54,34 @@ export function Calculator({ services }: { services: Service[] }) {
     });
 
   /** Выбор одного варианта в категории: снимает остальные, id = null сбрасывает группу */
-  const selectExclusive = (category: Service["category"], id: string | null) =>
+  const selectExclusive = (groupKey: string, id: string | null) =>
     setSelected((prev) => {
       const next = new Set(prev);
-      for (const s of services) if (s.category === category) next.delete(s.id);
+      for (const s of services)
+        if (s.exclusiveGroup === groupKey) next.delete(s.id);
       if (id) next.add(id);
       return next;
     });
+
+  const option = (
+    s: Service,
+    kind: "radio" | "checkbox",
+    name: string | undefined,
+    onChange: () => void,
+  ) => (
+    <OptionCard
+      key={s.id}
+      kind={kind}
+      name={name}
+      checked={selected.has(s.id)}
+      onChange={onChange}
+      title={s.title}
+      description={s.description}
+      popular={s.isPopular}
+      price={priceForClass(s, carClass)}
+      duration={s.duration}
+    />
+  );
 
   const book = () =>
     openBooking({
@@ -135,52 +156,54 @@ export function Calculator({ services }: { services: Service[] }) {
           <p className="mb-3 text-sm text-zinc-400">2. Услуги и зоны оклейки</p>
           <div className="space-y-8">
             {groups.map((group) => {
-              const exclusive = isExclusiveCategory(group.key);
-              const hasPick = group.items.some((s) => selected.has(s.id));
+              const { exclusive, standalone } = splitByExclusivity(group.items);
 
               return (
                 <section key={group.key} aria-label={group.label}>
                   <h3 className="mb-3 font-display text-sm tracking-wide">
                     {group.label}
                     <span className="ml-3 text-xs font-normal text-zinc-500">
-                      {exclusive ? "выберите один вариант" : group.hint}
+                      {group.hint}
                     </span>
                   </h3>
 
-                  <div
-                    className="grid gap-3"
-                    role={exclusive ? "radiogroup" : undefined}
-                    aria-label={group.label}
-                  >
-                    {exclusive && (
-                      <OptionCard
-                        kind="radio"
-                        name={`group-${group.key}`}
-                        checked={!hasPick}
-                        onChange={() => selectExclusive(group.key, null)}
-                        title="Не требуется"
-                        muted
-                      />
-                    )}
+                  <div className="space-y-5">
+                    {exclusive.map((sub) => {
+                      const hasPick = sub.items.some((s) => selected.has(s.id));
+                      return (
+                        <div
+                          key={sub.key}
+                          role="radiogroup"
+                          aria-label={`${group.label}: выберите один вариант`}
+                          className="grid gap-3"
+                        >
+                          <p className="text-xs text-zinc-500">
+                            Выберите один вариант
+                          </p>
+                          <OptionCard
+                            kind="radio"
+                            name={`group-${sub.key}`}
+                            checked={!hasPick}
+                            onChange={() => selectExclusive(sub.key, null)}
+                            title="Не требуется"
+                            muted
+                          />
+                          {sub.items.map((s) =>
+                            option(s, "radio", `group-${sub.key}`, () =>
+                              selectExclusive(sub.key, s.id),
+                            ),
+                          )}
+                        </div>
+                      );
+                    })}
 
-                    {group.items.map((s) => (
-                      <OptionCard
-                        key={s.id}
-                        kind={exclusive ? "radio" : "checkbox"}
-                        name={exclusive ? `group-${group.key}` : undefined}
-                        checked={selected.has(s.id)}
-                        onChange={() =>
-                          exclusive
-                            ? selectExclusive(group.key, s.id)
-                            : toggle(s.id)
-                        }
-                        title={s.title}
-                        description={s.description}
-                        popular={s.isPopular}
-                        price={priceForClass(s, carClass)}
-                        duration={s.duration}
-                      />
-                    ))}
+                    {standalone.length > 0 && (
+                      <div className="grid gap-3">
+                        {standalone.map((s) =>
+                          option(s, "checkbox", undefined, () => toggle(s.id)),
+                        )}
+                      </div>
+                    )}
                   </div>
                 </section>
               );

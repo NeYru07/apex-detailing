@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Unbounded } from "next/font/google";
+import { Cormorant_Garamond, Inter, Jost } from "next/font/google";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
@@ -11,9 +12,15 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
-const unbounded = Unbounded({
+const jost = Jost({
   subsets: ["latin", "cyrillic"],
-  variable: "--font-unbounded",
+  variable: "--font-jost",
+  display: "swap",
+});
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600"],
+  variable: "--font-cormorant",
   display: "swap",
 });
 
@@ -23,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s · APEX DETAILING",
   },
   description:
-    "Антигравийная плёнка, полировка, керамика, шумоизоляция. Премиальные материалы, гарантия до 5 лет, охраняемый бокс.",
+    "Защитная и цветная оклейка, детейлинг-мойка, полировка, керамика, шумоизоляция. Премиальные материалы, гарантия до 5 лет, охраняемый бокс.",
 };
 
 export const viewport: Viewport = { themeColor: "#09090b" };
@@ -34,7 +41,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ru" className={`${inter.variable} ${unbounded.variable}`}>
+    <html
+      lang="ru"
+      data-accent={SITE.theme.accent}
+      className={`${inter.variable} ${jost.variable} ${cormorant.variable}`}
+    >
       <body className="font-sans">
         <div
           aria-hidden

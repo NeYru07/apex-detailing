@@ -2,6 +2,9 @@
  * Единый источник контактных данных.
  */
 export const SITE = {
+    theme: {
+    accent: "champagne",
+  },
   name: "APEX DETAILING",
   phone: { display: "+7 (000) 000-00-00", href: "+70000000000" },
   email: "hello@apex-detailing.example",

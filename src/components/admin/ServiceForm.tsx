@@ -51,7 +51,7 @@ export function ServiceForm({ service }: { service: Service }) {
             onChange={(e) =>
               setV((s) => ({ ...s, isPopular: e.target.checked }))
             }
-            className="size-4 accent-cyan-400"
+            className="size-4 accent-accent"
           />
           Популярно
         </label>

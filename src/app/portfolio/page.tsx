@@ -32,7 +32,7 @@ export default async function PortfolioPage({ searchParams }: Props) {
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
           Портфолио
         </p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl leading-tight sm:text-5xl">
+        <h1 className="mt-4 max-w-3xl font-serif text-5xl font-medium leading-[1.02] sm:text-6xl">
           Наши работы <span className="text-zinc-400">в боксе</span>
         </h1>
         <p className="mt-5 max-w-xl text-zinc-400">

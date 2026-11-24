@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  AnimatePresence,
   motion,
-  useReducedMotion,
+  useInView,
   useScroll,
   useTransform,
   type Variants,
@@ -14,8 +12,7 @@ import {
 import { ArrowRight, ChevronDown, Gem, Lock, ShieldCheck } from "lucide-react";
 import { BookingButton } from "@/components/booking/BookingButton";
 import { HERO_SLIDES } from "./hero-slides";
-
-const SLIDE_MS = 6500;
+import { HeroMedia } from "./HeroMedia";
 
 const USPS = [
   { icon: Gem, text: "Премиальные полиуретановые плёнки" },
@@ -38,17 +35,12 @@ const item: Variants = {
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const inView = useInView(ref, { amount: 0.1 });
   const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    if (reduce || HERO_SLIDES.length < 2) return;
-    const id = setTimeout(
-      () => setIndex((i) => (i + 1) % HERO_SLIDES.length),
-      SLIDE_MS,
-    );
-    return () => clearTimeout(id);
-  }, [index, reduce]);
+  const advance = useCallback(
+    () => setIndex((i) => (i + 1) % HERO_SLIDES.length),
+    [],
+  );
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -58,7 +50,7 @@ export function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "-10%"]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
-  const slide = HERO_SLIDES[index];
+  const slide = HERO_SLIDES[index]!;
 
   return (
     <section
@@ -69,33 +61,12 @@ export function Hero() {
         style={{ y: bgY }}
         className="absolute inset-x-0 -bottom-[10%] -top-[10%] -z-10"
       >
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={index}
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 1.4 } }}
-            exit={{ opacity: 0, transition: { duration: 1.4 } }}
-          >
-            <div className="absolute inset-0 animate-kenburns">
-              {slide.src ? (
-                <Image
-                  src={slide.src}
-                  alt={slide.alt}
-                  fill
-                  priority={index === 0}
-                  sizes="100vw"
-                  className="object-cover"
-                />
-              ) : (
-                <div
-                  className="absolute inset-0"
-                  style={{ background: slide.fallback }}
-                />
-              )}
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        <HeroMedia
+          slides={HERO_SLIDES}
+          index={index}
+          inView={inView}
+          onAdvance={advance}
+        />
       </motion.div>
 
       {/* Затемнение: читаемость текста + плавный переход в следующий блок */}
@@ -119,18 +90,18 @@ export function Hero() {
           variants={item}
           className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-zinc-300"
         >
-          <span className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
-          Оклейка · Полировка · Керамика
+          <span className="size-1.5 rounded-full bg-accent" />
+          Оклейка · Цвет · Мойка · Полировка
         </motion.p>
 
         <motion.h1
           variants={item}
-          className="mt-6 max-w-3xl font-display text-4xl leading-[1.05] sm:text-6xl lg:text-7xl"
+          className="mt-6 max-w-3xl font-serif text-5xl font-medium leading-[1.02] sm:text-7xl lg:text-8xl"
         >
-          Невидимая броня
+          Защита и стиль
           <br />
-          для вашего{" "}
-          <span className="bg-linear-to-r from-accent to-sky-400 bg-clip-text text-transparent">
+          вашего{" "}
+          <span className="bg-linear-to-r from-accent-light via-accent to-accent-strong bg-clip-text text-transparent">
             авто
           </span>
         </motion.h1>
@@ -139,14 +110,14 @@ export function Hero() {
           variants={item}
           className="mt-6 max-w-xl text-base text-zinc-300 sm:text-lg"
         >
-          Антигравийная оклейка, восстановительная полировка и керамика в
-          охраняемом боксе. Фотоотчёт на каждом этапе.
+          Защитная и цветная оклейка вместо перекраса, детейлинг-мойка,
+          полировка и керамика в охраняемом боксе. Фотоотчёт на каждом этапе.
         </motion.p>
 
         <motion.div variants={item} className="mt-9 flex flex-wrap gap-3">
           <BookingButton
             prefill={{ topic: "Консультация" }}
-            className="btn-shine rounded-full bg-linear-to-b from-accent to-accent-strong px-7 py-3.5 text-sm font-semibold text-zinc-950 shadow-[0_0_32px_-6px_rgb(34_211_238/0.7)] transition active:scale-95"
+            className="btn-shine rounded-full bg-linear-to-b from-accent-light via-accent to-accent-strong px-7 py-3.5 text-sm font-semibold text-zinc-950 shadow-glow transition active:scale-95"
           >
             Записаться в бокс
           </BookingButton>

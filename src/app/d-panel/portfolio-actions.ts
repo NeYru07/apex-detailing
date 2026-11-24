@@ -22,6 +22,7 @@ const imagePath = z
   .or(z.literal(""));
 
 const caseSchema = z.object({
+  id: z.string().cuid().optional(),
   carTitle: z
     .string()
     .trim()
@@ -48,12 +49,15 @@ function revalidatePublic() {
   revalidatePath("/d-panel");
 }
 
-export async function createCase(
+/** Есть hidden-поле id: правка, иначе создание */
+export async function saveCase(
   _prev: FormResult,
   formData: FormData,
 ): Promise<FormResult> {
   return adminFormAction(async () => {
+    const rawId = formData.get("id");
     const parsed = caseSchema.safeParse({
+      id: typeof rawId === "string" && rawId ? rawId : undefined,
       carTitle: formData.get("carTitle"),
       category: formData.get("category"),
       workSummary: formData.get("workSummary"),
@@ -70,12 +74,24 @@ export async function createCase(
       };
     }
 
-    await prisma.portfolioCase.create({
-      data: { ...parsed.data, duration: parsed.data.duration || null },
-    });
+    const { id, ...data } = parsed.data;
+    const payload = { ...data, duration: data.duration || null };
+
+    if (id) {
+      const { count } = await prisma.portfolioCase.updateMany({
+        where: { id },
+        data: payload,
+      });
+      if (count === 0) return { status: "error", message: "Работа не найдена" };
+    } else {
+      await prisma.portfolioCase.create({ data: payload });
+    }
 
     revalidatePublic();
-    return { status: "success", message: "Работа добавлена" };
+    return {
+      status: "success",
+      message: id ? "Сохранено" : "Работа добавлена",
+    };
   });
 }
 

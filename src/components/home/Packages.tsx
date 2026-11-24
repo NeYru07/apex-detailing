@@ -18,7 +18,8 @@ export async function Packages() {
         subtitle="Готовые решения под типичные задачи. Точную стоимость и состав подберём под ваш автомобиль."
       />
 
-      <div className="mt-14 grid gap-6 md:grid-cols-3">
+      <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {" "}
         {packages.map((pkg, i) => (
           <Reveal key={pkg.id} delay={i * 0.1} className="h-full">
             <SpotlightCard

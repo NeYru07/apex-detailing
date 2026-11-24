@@ -1,7 +1,8 @@
 export const PORTFOLIO_CATEGORIES = [
   { slug: "film", label: "Антигравийная плёнка" },
+  { slug: "wrap", label: "Цветная оклейка" },
   { slug: "polishing", label: "Полировка и керамика" },
-  { slug: "cleaning", label: "Химчистка" },
+  { slug: "cleaning", label: "Мойка и химчистка" },
   { slug: "soundproof", label: "Шумоизоляция" },
 ] as const;
 

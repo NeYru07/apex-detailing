@@ -2,28 +2,55 @@
 
 import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
-import { createCase } from "@/app/d-panel/portfolio-actions";
+import { saveCase } from "@/app/d-panel/portfolio-actions";
 import type { FormResult } from "@/lib/admin-forms";
 import { PORTFOLIO_CATEGORIES } from "@/lib/categories";
 import { Field, inputCls } from "./ui";
 
-const initial: FormResult = { status: "idle" };
+export interface CaseValues {
+  id: string;
+  carTitle: string;
+  category: string;
+  workSummary: string;
+  materials: string;
+  duration: string;
+  imageUrl: string;
+}
 
-export function CaseCreateForm() {
-  const [state, formAction, pending] = useActionState(createCase, initial);
+export function CaseForm({
+  initial,
+  onSaved,
+}: {
+  initial?: CaseValues;
+  onSaved?: () => void;
+}) {
+  const [state, formAction, pending] = useActionState<FormResult, FormData>(
+    async (prev, formData) => {
+      const result = await saveCase(prev, formData);
+      if (result.status === "success") onSaved?.();
+      return result;
+    },
+    { status: "idle" },
+  );
+
   const err = state.fieldErrors ?? {};
-  const val = state.values ?? {};
+  // при ошибке показываем то, что ввёл пользователь, иначе исходные значения
+  const v = (key: Exclude<keyof CaseValues, "id">, fallback = "") =>
+    state.values?.[key] ?? initial?.[key] ?? fallback;
 
   return (
     <form action={formAction} className="glass space-y-4 rounded-2xl p-6">
-      <h3 className="font-display text-base">Добавить работу</h3>
+      {initial ? (
+        <input type="hidden" name="id" value={initial.id} />
+      ) : (
+        <h3 className="font-display text-base">Добавить работу</h3>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Автомобиль" error={err.carTitle}>
           <input
             name="carTitle"
-            defaultValue={val.carTitle}
-            placeholder="BMW M4 (G82)"
+            defaultValue={v("carTitle")}
             required
             className={inputCls}
           />
@@ -31,7 +58,7 @@ export function CaseCreateForm() {
         <Field label="Категория" error={err.category}>
           <select
             name="category"
-            defaultValue={val.category ?? PORTFOLIO_CATEGORIES[0].slug}
+            defaultValue={v("category", PORTFOLIO_CATEGORIES[0].slug)}
             className={inputCls}
           >
             {PORTFOLIO_CATEGORIES.map((c) => (
@@ -47,7 +74,7 @@ export function CaseCreateForm() {
         <textarea
           name="workSummary"
           rows={2}
-          defaultValue={val.workSummary}
+          defaultValue={v("workSummary")}
           required
           className={inputCls}
         />
@@ -57,8 +84,7 @@ export function CaseCreateForm() {
         <Field label="Материалы" error={err.materials}>
           <input
             name="materials"
-            defaultValue={val.materials}
-            placeholder="Llumar"
+            defaultValue={v("materials")}
             required
             className={inputCls}
           />
@@ -66,7 +92,7 @@ export function CaseCreateForm() {
         <Field label="Срок (необязательно)" error={err.duration}>
           <input
             name="duration"
-            defaultValue={val.duration}
+            defaultValue={v("duration")}
             placeholder="3 дня"
             className={inputCls}
           />
@@ -74,7 +100,7 @@ export function CaseCreateForm() {
         <Field label="Фото (путь в public)" error={err.imageUrl}>
           <input
             name="imageUrl"
-            defaultValue={val.imageUrl}
+            defaultValue={v("imageUrl")}
             placeholder="/portfolio/bmw-m4-g82.jpg"
             className={inputCls}
           />
@@ -88,9 +114,9 @@ export function CaseCreateForm() {
           className="flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-accent-strong disabled:opacity-60"
         >
           {pending && <Loader2 className="size-4 animate-spin" />}
-          Добавить
+          {initial ? "Сохранить" : "Добавить"}
         </button>
-        {state.status === "success" && (
+        {state.status === "success" && !initial && (
           <span className="text-sm text-accent">{state.message}</span>
         )}
         {state.status === "error" && (

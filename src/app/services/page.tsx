@@ -8,7 +8,7 @@ import { getServices } from "@/lib/data";
 export const metadata: Metadata = {
   title: "Услуги и цены",
   description:
-    "Калькулятор стоимости защитной оклейки, полировки, керамики и шумоизоляции по классу автомобиля. Прайс-лист.",
+    "Калькулятор стоимости защитной и цветной оклейки, мойки, полировки, керамики и шумоизоляции по классу автомобиля. Прайс-лист.",
 };
 
 export default async function ServicesPage() {
@@ -20,7 +20,7 @@ export default async function ServicesPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">
           Услуги и цены
         </p>
-        <h1 className="mt-4 max-w-3xl font-display text-4xl leading-tight sm:text-5xl">
+        <h1 className="mt-4 max-w-3xl font-serif text-5xl font-medium leading-[1.02] sm:text-6xl">
           Рассчитайте стоимость{" "}
           <span className="text-zinc-400">для вашего автомобиля</span>
         </h1>
