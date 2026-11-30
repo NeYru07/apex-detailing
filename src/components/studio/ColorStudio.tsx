@@ -53,11 +53,12 @@ export function ColorStudio() {
   }, [near, ready]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
+      {" "}
       {/* Сцена */}
       <div
         ref={wrapRef}
-        className="glass relative aspect-[4/3] min-h-[340px] overflow-hidden rounded-3xl lg:aspect-auto lg:min-h-[560px]"
+        className="glass relative h-[340px] min-w-0 overflow-hidden rounded-3xl sm:h-[420px] lg:h-auto lg:min-h-[560px]"
       >
         <div
           aria-hidden
@@ -90,7 +91,8 @@ export function ColorStudio() {
         )}
         {near && !ready && timedOut && <SceneFallback />}
 
-        <div className="glass absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1.5">
+        <div className="glass absolute bottom-4 left-1/2 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none]">
+          {" "}
           {VIEWS.map((v) => (
             <button
               key={v.id}
@@ -100,7 +102,7 @@ export function ColorStudio() {
                 setTouched(true);
                 setView((prev) => ({ id: v.id, nonce: prev.nonce + 1 }));
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs transition sm:px-4 sm:text-sm ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition sm:px-4 sm:text-sm ${
                 view.id === v.id
                   ? "bg-accent/15 text-white ring-1 ring-accent/40"
                   : "text-zinc-400 hover:text-zinc-100"
@@ -111,9 +113,9 @@ export function ColorStudio() {
           ))}
         </div>
       </div>
-
       {/* Панель */}
-      <aside className="glass flex flex-col gap-8 rounded-3xl p-7">
+      <aside className="glass flex min-w-0 flex-col gap-8 rounded-3xl p-7">
+        {" "}
         <div>
           <h3 className="font-display text-base">Цвет плёнки</h3>
           <p className="mt-1 text-sm text-zinc-400">{selected.name}</p>
@@ -159,7 +161,6 @@ export function ColorStudio() {
             </span>
           </label>
         </div>
-
         <div>
           <h3 className="font-display text-base">Отделка</h3>
           <div
@@ -185,7 +186,6 @@ export function ColorStudio() {
             ))}
           </div>
         </div>
-
         <div className="mt-auto">
           <button
             type="button"

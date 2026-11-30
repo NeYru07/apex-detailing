@@ -7,8 +7,9 @@
   --color-accent-strong: #a68a4e;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-jost), var(--font-inter), sans-serif; /* малые заголовки, цены, лого */
-  --font-serif: var(--font-cormorant), Georgia, serif;             /* крупные заголовки */
+  --font-display:
+    var(--font-jost), var(--font-inter), sans-serif; /* малые заголовки, цены, лого */
+  --font-serif: var(--font-cormorant), Georgia, serif; /* крупные заголовки */
 }
 
 @theme {
@@ -16,20 +17,42 @@
   --animate-kenburns: kenburns 9s linear forwards;
 
   @keyframes modal-in {
-    from { opacity: 0; transform: translateY(16px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   @keyframes kenburns {
-    from { transform: scale(1.1); }
-    to   { transform: scale(1); }
+    from {
+      transform: scale(1.1);
+    }
+    to {
+      transform: scale(1);
+    }
   }
 }
 
 @layer base {
   /* Пресеты акцента: значение берётся из SITE.theme.accent (data-accent на <html>) */
-  html[data-accent="platinum"] { --color-accent: #c9ced6; --color-accent-light: #eef0f3; --color-accent-strong: #9aa1ad; }
-  html[data-accent="copper"]   { --color-accent: #d38a5b; --color-accent-light: #efc3a2; --color-accent-strong: #b0693a; }
-  html[data-accent="ice"]      { --color-accent: #22d3ee; --color-accent-light: #a5f3fc; --color-accent-strong: #06b6d4; }
+  html[data-accent="platinum"] {
+    --color-accent: #c9ced6;
+    --color-accent-light: #eef0f3;
+    --color-accent-strong: #9aa1ad;
+  }
+  html[data-accent="copper"] {
+    --color-accent: #d38a5b;
+    --color-accent-light: #efc3a2;
+    --color-accent-strong: #b0693a;
+  }
+  html[data-accent="ice"] {
+    --color-accent: #22d3ee;
+    --color-accent-light: #a5f3fc;
+    --color-accent-strong: #06b6d4;
+  }
 
   html {
     color-scheme: dark;
@@ -37,12 +60,21 @@
     scrollbar-gutter: stable;
     scroll-padding-top: 6rem;
   }
-  html:has(dialog[open]) { overflow: hidden; }
-  body { @apply bg-zinc-950 text-zinc-100 antialiased; }
-  ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    @apply bg-zinc-950 text-zinc-100 antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  }
 }
 
-dialog { overscroll-behavior: contain; }
+dialog {
+  overscroll-behavior: contain;
+}
 dialog::backdrop {
   background: rgb(0 0 0 / 0.72);
   backdrop-filter: blur(6px);
@@ -63,15 +95,21 @@ dialog::backdrop {
 
 /* Мягкое свечение */
 @utility shadow-glow {
-  box-shadow: 0 8px 28px -10px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  box-shadow: 0 8px 28px -10px
+    color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
 @utility shadow-glow-lg {
-  box-shadow: 0 10px 36px -8px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  box-shadow: 0 10px 36px -8px
+    color-mix(in srgb, var(--color-accent) 70%, transparent);
 }
 
 /* Заглушка вместо фото, в цвет акцента */
 @utility bg-placeholder {
-  background: radial-gradient(90% 80% at 50% 30%, color-mix(in srgb, var(--color-accent) 16%, #09090b) 0%, #09090b 80%);
+  background: radial-gradient(
+    90% 80% at 50% 30%,
+    color-mix(in srgb, var(--color-accent) 16%, #09090b) 0%,
+    #09090b 80%
+  );
 }
 
 /* Блик по кнопке */
@@ -84,10 +122,17 @@ dialog::backdrop {
     position: absolute;
     inset: 0;
     transform: translateX(-120%) skewX(-20deg);
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.3),
+      transparent
+    );
     transition: transform 0.7s ease;
   }
-  &:hover::after { transform: translateX(120%) skewX(-20deg); }
+  &:hover::after {
+    transform: translateX(120%) skewX(-20deg);
+  }
 }
 
 /* Фон шоу-рума: мягкий свет сверху, виньетка, зерно и медленно плывущее пятно */
@@ -96,15 +141,31 @@ dialog::backdrop {
     overflow: hidden;
     background:
       radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.55)),
-      radial-gradient(70rem 34rem at 50% -10%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 65%),
-      radial-gradient(44rem 30rem at 100% 20%, rgb(255 255 255 / 0.035), transparent 60%),
-      radial-gradient(52rem 28rem at 0% 75%, rgb(255 255 255 / 0.025), transparent 60%);
+      radial-gradient(
+        70rem 34rem at 50% -10%,
+        color-mix(in srgb, var(--color-accent) 12%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        44rem 30rem at 100% 20%,
+        rgb(255 255 255 / 0.035),
+        transparent 60%
+      ),
+      radial-gradient(
+        52rem 28rem at 0% 75%,
+        rgb(255 255 255 / 0.025),
+        transparent 60%
+      );
   }
   .ambient::before {
     content: "";
     position: absolute;
     inset: -20%;
-    background: radial-gradient(34rem 22rem at 30% 30%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%);
+    background: radial-gradient(
+      34rem 22rem at 30% 30%,
+      color-mix(in srgb, var(--color-accent) 7%, transparent),
+      transparent 70%
+    );
     animation: ambient-drift 38s ease-in-out infinite alternate;
   }
   .ambient::after {
@@ -118,13 +179,21 @@ dialog::backdrop {
 }
 
 @keyframes ambient-drift {
-  from { transform: translate3d(-8%, -4%, 0); }
-  to   { transform: translate3d(14%, 8%, 0); }
+  from {
+    transform: translate3d(-8%, -4%, 0);
+  }
+  to {
+    transform: translate3d(14%, 8%, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
