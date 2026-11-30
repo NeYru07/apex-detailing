@@ -4,6 +4,7 @@ import { Advantages } from "@/components/home/Advantages";
 import { Process } from "@/components/home/Process";
 import { LatestWorks } from "@/components/home/LatestWorks";
 import { ConsultationSection } from "@/components/home/ConsultationSection";
+import { ColorStudioSection } from "@/components/home/ColorStudioSection";
 
 export const revalidate = 60;
 
@@ -12,6 +13,7 @@ export default function HomePage() {
     <>
       <Hero />
       <Packages />
+      <ColorStudioSection />
       <Advantages />
       <Process />
       <LatestWorks />

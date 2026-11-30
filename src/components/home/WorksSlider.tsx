@@ -82,27 +82,29 @@ export function WorksSlider({ slides }: { slides: WorkSlide[] }) {
           onResize={sync}
         >
           {slides.map((s) => (
-            <SwiperSlide key={s.id}>
+            <SwiperSlide key={s.id} className="!h-auto">
               <Link
                 href={s.href}
                 draggable={false}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-zinc-900"
+                className="group glass flex h-full flex-col overflow-hidden rounded-3xl"
               >
-                <CoverImage
-                  src={s.imageUrl}
-                  alt={`${s.carTitle}: ${s.categoryLabel}`}
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 82vw"
-                  className="object-cover transition duration-700 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/30 to-transparent"
-                />
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <span className="glass rounded-full px-3 py-1 text-[11px] text-zinc-200">
+                <div className="relative aspect-[3/2] overflow-hidden">
+                  <CoverImage
+                    src={s.imageUrl}
+                    alt={`${s.carTitle}: ${s.categoryLabel}`}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 82vw"
+                    className="object-cover transition duration-700 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-linear-to-t from-zinc-950/50 via-transparent to-transparent"
+                  />
+                  <span className="glass absolute left-4 top-4 rounded-full px-3 py-1 text-[11px] text-zinc-200">
                     {s.categoryLabel}
                   </span>
-                  <h3 className="mt-3 font-display text-lg">{s.carTitle}</h3>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-lg">{s.carTitle}</h3>
                   <p className="mt-1 line-clamp-2 text-sm text-zinc-400">
                     {s.workSummary}
                   </p>

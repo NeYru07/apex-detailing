@@ -46,6 +46,37 @@ export function Footer() {
           <span className="ml-2 text-zinc-400">{SITE.demo.note}</span>
         )}
       </p>
+
+      <p className="mx-auto mt-3 max-w-7xl px-6 text-xs">
+        3D-модель{" "}
+        <a
+          href="https://sketchfab.com/3d-models/bmw-m4-cs-g82-2021-sapphire-black-metallic-a05107b16891426c98d0ab4b271acf03"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline transition hover:text-accent"
+        >
+          BMW M4 CS G82 2021
+        </a>
+        , автор{" "}
+        <a
+          href="https://sketchfab.com/eldaaar"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline transition hover:text-accent"
+        >
+          eldaaar
+        </a>
+        ,{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline transition hover:text-accent"
+        >
+          CC BY 4.0
+        </a>
+        . Модель оптимизирована и перекрашена.
+      </p>
     </footer>
   );
 }
