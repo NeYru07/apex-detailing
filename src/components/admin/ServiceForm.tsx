@@ -1,134 +1,175 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
-import { deleteService, updateService } from "@/app/d-panel/service-actions";
+import { createService, updateService } from "@/app/d-panel/service-actions";
 import type { Service } from "@/generated/prisma/client";
 import type { FormResult } from "@/lib/admin-forms";
 import { SERVICE_CATEGORIES } from "@/lib/service-categories";
-import { ConfirmButton, Field, inputCls } from "./ui";
+import { Field, inputCls } from "./ui";
 
-const initial: FormResult = { status: "idle" };
+export function ServiceForm({
+  initial,
+  onSaved,
+  onCancel,
+}: {
+  initial?: Service;
+  onSaved: () => void;
+  onCancel: () => void;
+}) {
+  const action = initial ? updateService : createService;
+  const [state, formAction, pending] = useActionState<FormResult, FormData>(
+    async (prev, formData) => {
+      const result = await action(prev, formData);
+      if (result.status === "success") onSaved();
+      return result;
+    },
+    { status: "idle" },
+  );
 
-export function ServiceForm({ service }: { service: Service }) {
-  const [state, formAction, pending] = useActionState(updateService, initial);
-  const [deleting, startDelete] = useTransition();
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const [v, setV] = useState({
-    description: service.description,
-    priceClass1: String(service.priceClass1),
-    priceClass2: String(service.priceClass2),
-    priceClass3: String(service.priceClass3),
-    duration: service.duration,
-    isPopular: service.isPopular,
-  });
-  const bind = (key: Exclude<keyof typeof v, "isPopular">) => ({
-    name: key,
-    value: v[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setV((s) => ({ ...s, [key]: e.target.value })),
-  });
   const err = state.fieldErrors ?? {};
-  const category = SERVICE_CATEGORIES.find(
-    (c) => c.key === service.category,
-  )?.label;
+  // после ошибки сервер возвращает введённое, иначе показываем исходные значения
+  const v = (key: string, fallback: string) => state.values?.[key] ?? fallback;
+  const popular = state.values
+    ? state.values.isPopular === "on"
+    : (initial?.isPopular ?? false);
 
   return (
-    <form action={formAction} className="glass space-y-4 rounded-2xl p-5">
-      <input type="hidden" name="id" value={service.id} />
+    <form action={formAction} className="space-y-4">
+      {initial && <input type="hidden" name="id" value={initial.id} />}
 
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-medium">{service.title}</h3>
-          <p className="text-xs text-zinc-500">{category}</p>
-        </div>
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Название" error={err.title}>
           <input
-            type="checkbox"
-            name="isPopular"
-            checked={v.isPopular}
-            onChange={(e) =>
-              setV((s) => ({ ...s, isPopular: e.target.checked }))
-            }
-            className="size-4 accent-accent"
+            name="title"
+            defaultValue={v("title", initial?.title ?? "")}
+            readOnly={!!initial}
+            required
+            className={`${inputCls} ${initial ? "cursor-not-allowed opacity-60" : ""}`}
           />
-          Популярно
-        </label>
-      </header>
+        </Field>
+        <Field label="Категория" error={err.category}>
+          <select
+            name="category"
+            defaultValue={v(
+              "category",
+              initial?.category ?? SERVICE_CATEGORIES[0].key,
+            )}
+            className={inputCls}
+          >
+            {SERVICE_CATEGORIES.map((c) => (
+              <option key={c.key} value={c.key} className="bg-zinc-900">
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      {initial && (
+        <p className="-mt-2 text-xs text-zinc-500">
+          Название не меняется: по нему главная находит услуги для комплексов.
+        </p>
+      )}
 
       <Field label="Описание" error={err.description}>
-        <textarea rows={2} {...bind("description")} className={inputCls} />
+        <textarea
+          name="description"
+          rows={2}
+          defaultValue={v("description", initial?.description ?? "")}
+          required
+          className={inputCls}
+        />
       </Field>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid gap-4 sm:grid-cols-4">
         <Field label="I класс, ₽" error={err.priceClass1}>
           <input
+            name="priceClass1"
             inputMode="numeric"
-            {...bind("priceClass1")}
+            defaultValue={v("priceClass1", String(initial?.priceClass1 ?? ""))}
+            required
             className={inputCls}
           />
         </Field>
         <Field label="II класс, ₽" error={err.priceClass2}>
           <input
+            name="priceClass2"
             inputMode="numeric"
-            {...bind("priceClass2")}
+            defaultValue={v("priceClass2", String(initial?.priceClass2 ?? ""))}
+            required
             className={inputCls}
           />
         </Field>
         <Field label="III класс, ₽" error={err.priceClass3}>
           <input
+            name="priceClass3"
             inputMode="numeric"
-            {...bind("priceClass3")}
+            defaultValue={v("priceClass3", String(initial?.priceClass3 ?? ""))}
+            required
+            className={inputCls}
+          />
+        </Field>
+        <Field label="Срок" error={err.duration}>
+          <input
+            name="duration"
+            defaultValue={v("duration", initial?.duration ?? "")}
+            placeholder="2–3 дня"
+            required
             className={inputCls}
           />
         </Field>
       </div>
 
-      <Field label="Срок" error={err.duration}>
-        <input {...bind("duration")} className={inputCls} />
-      </Field>
+      <div className="grid items-end gap-4 sm:grid-cols-2">
+        <Field
+          label="Группа взаимоисключения (необязательно)"
+          error={err.exclusiveGroup}
+        >
+          <input
+            name="exclusiveGroup"
+            defaultValue={v("exclusiveGroup", initial?.exclusiveGroup ?? "")}
+            placeholder="film-coverage"
+            className={inputCls}
+          />
+        </Field>
+        <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm text-zinc-300">
+          <input
+            type="checkbox"
+            name="isPopular"
+            defaultChecked={popular}
+            className="size-4 accent-accent"
+          />
+          Популярно
+        </label>
+      </div>
+      <p className="text-xs text-zinc-500">
+        Услуги с одинаковым ключом группы нельзя выбрать одновременно
+        (радиокнопки в калькуляторе).
+      </p>
 
-      <footer className="flex items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-3">
-          <button
-            type="submit"
-            disabled={pending}
-            className="flex items-center gap-2 rounded-xl bg-accent px-5 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-accent-strong disabled:opacity-60"
-          >
-            {pending && <Loader2 className="size-4 animate-spin" />}
-            Сохранить
-          </button>
-          {state.status === "success" && (
-            <span className="text-xs text-accent">{state.message}</span>
-          )}
-          {state.status === "error" && (
-            <span role="alert" className="text-xs text-red-400">
-              {state.message}
-            </span>
-          )}
-        </div>
+      {state.status === "error" && (
+        <p role="alert" className="text-sm text-red-400">
+          {state.message}
+        </p>
+      )}
 
-        <div className="text-right">
-          <ConfirmButton
-            disabled={deleting}
-            onConfirm={() =>
-              startDelete(async () => {
-                setDeleteError(null);
-                const r = await deleteService(service.id);
-                if (!r.ok) setDeleteError(r.error);
-              })
-            }
-          >
-            Удалить
-          </ConfirmButton>
-          {deleteError && (
-            <p role="alert" className="text-xs text-red-400">
-              {deleteError}
-            </p>
-          )}
-        </div>
-      </footer>
+      <div className="flex justify-end gap-3 pt-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-xl px-5 py-2.5 text-sm text-zinc-300 transition hover:bg-white/10"
+        >
+          Отмена
+        </button>
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex items-center gap-2 rounded-xl bg-accent px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-accent-strong disabled:opacity-60"
+        >
+          {pending && <Loader2 className="size-4 animate-spin" />}
+          {initial ? "Сохранить" : "Добавить"}
+        </button>
+      </div>
     </form>
   );
 }

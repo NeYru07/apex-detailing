@@ -1,6 +1,14 @@
 import "server-only";
 import type { ActionResult, FormResult } from "@/lib/admin-forms";
+import { redirect } from "next/navigation";
 import { getSession } from "./session";
+
+/** Для страниц админки: нет сессии, уходим на вход */
+export async function requireAdmin() {
+  const session = await getSession();
+  if (!session) redirect("/d-panel/login");
+  return session;
+}
 
 export async function adminAction(
   fn: () => Promise<ActionResult>,

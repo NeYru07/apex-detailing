@@ -20,6 +20,7 @@
 
 # production
 /build
+/public/portfolio/uploads/
 
 # misc
 .DS_Store

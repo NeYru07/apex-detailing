@@ -1,34 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, LogOut } from "lucide-react";
-import { AdminTabs } from "@/components/admin/AdminTabs";
-import { BookingsTab } from "@/components/admin/BookingsTab";
-import { ContentTab } from "@/components/admin/ContentTab";
-import { LoginForm } from "@/components/admin/LoginForm";
-import { getSession } from "@/lib/auth/session";
+import { AdminNav } from "@/components/admin/AdminNav";
+import { requireAdmin } from "@/lib/auth/guard";
 import { prisma } from "@/lib/prisma";
-import { logout } from "./auth-actions";
+import { logout } from "../auth-actions";
 
-export const metadata: Metadata = {
-  title: "Админ-панель",
-  robots: { index: false, follow: false },
-};
-
-interface Props {
-  searchParams: Promise<{ tab?: string | string[] }>;
-}
-
-export default async function AdminPage({ searchParams }: Props) {
-  if (!(await getSession())) {
-    return (
-      <div className="grid min-h-dvh place-items-center px-6">
-        <LoginForm />
-      </div>
-    );
-  }
-
-  const { tab } = await searchParams;
-  const active = tab === "content" ? "content" : "bookings";
+export default async function PanelLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await requireAdmin();
   const newCount = await prisma.booking.count({ where: { status: "NEW" } });
 
   return (
@@ -56,12 +38,10 @@ export default async function AdminPage({ searchParams }: Props) {
       </header>
 
       <div className="mt-8">
-        <AdminTabs active={active} newCount={newCount} />
+        <AdminNav newCount={newCount} />
       </div>
 
-      <div className="mt-8">
-        {active === "bookings" ? <BookingsTab /> : <ContentTab />}
-      </div>
+      <div className="mt-8">{children}</div>
     </div>
   );
 }

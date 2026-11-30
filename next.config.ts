@@ -57,8 +57,13 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: isProd ? 14400 : 1,
-    // внешние домены убраны: все фото теперь локальные (меньше поверхности для SSRF через оптимизатор).
-    // Если вернёте внешние картинки, добавьте сюда remotePatterns
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+        pathname: "/portfolio/**",
+      },
+    ],
   },
 
   // НЕ УДАЛЯТЬ: через это правило Tailwind обрабатывает CSS в Turbopack. Без него сайт остаётся без стилей

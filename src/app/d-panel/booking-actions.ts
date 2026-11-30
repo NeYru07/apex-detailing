@@ -25,7 +25,7 @@ export async function updateBookingStatus(
     });
     if (count === 0) return { ok: false, error: "Заявка не найдена" };
 
-    revalidatePath("/d-panel");
+    revalidatePath("/d-panel", "layout");
     return { ok: true };
   });
 }
@@ -36,7 +36,7 @@ export async function deleteBooking(bookingId: string): Promise<ActionResult> {
     if (!parsed.success) return { ok: false, error: "Некорректные данные" };
 
     await prisma.booking.deleteMany({ where: { id: parsed.data } });
-    revalidatePath("/d-panel");
+    revalidatePath("/d-panel", "layout");
     return { ok: true };
   });
 }

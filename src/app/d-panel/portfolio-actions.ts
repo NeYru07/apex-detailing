@@ -11,15 +11,7 @@ import {
 import { adminAction, adminFormAction } from "@/lib/auth/guard";
 import { CATEGORY_SLUGS } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
-
-const imagePath = z
-  .string()
-  .trim()
-  .regex(
-    /^\/portfolio\/[a-z0-9][a-z0-9._-]{0,80}\.(?:jpe?g|png|webp|avif)$/,
-    "Формат: /portfolio/name.jpg (строчные буквы)",
-  )
-  .or(z.literal(""));
+import { deleteImage, isAllowedImageUrl } from "@/lib/storage";
 
 const caseSchema = z.object({
   id: z.string().cuid().optional(),
@@ -40,13 +32,17 @@ const caseSchema = z.object({
     .min(2, "Укажите материалы")
     .max(120, "Не более 120 символов"),
   duration: z.string().trim().max(40, "Не более 40 символов"),
-  imageUrl: imagePath,
+  imageUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(isAllowedImageUrl, "Недопустимый адрес изображения"),
 });
 
-function revalidatePublic() {
+function revalidateAll() {
   revalidatePath("/");
   revalidatePath("/portfolio");
-  revalidatePath("/d-panel");
+  revalidatePath("/d-panel", "layout");
 }
 
 /** Есть hidden-поле id: правка, иначе создание */
@@ -78,16 +74,20 @@ export async function saveCase(
     const payload = { ...data, duration: data.duration || null };
 
     if (id) {
-      const { count } = await prisma.portfolioCase.updateMany({
+      const existing = await prisma.portfolioCase.findUnique({
         where: { id },
-        data: payload,
+        select: { imageUrl: true },
       });
-      if (count === 0) return { status: "error", message: "Работа не найдена" };
+      if (!existing) return { status: "error", message: "Работа не найдена" };
+
+      await prisma.portfolioCase.update({ where: { id }, data: payload });
+      if (existing.imageUrl !== payload.imageUrl)
+        await deleteImage(existing.imageUrl);
     } else {
       await prisma.portfolioCase.create({ data: payload });
     }
 
-    revalidatePublic();
+    revalidateAll();
     return {
       status: "success",
       message: id ? "Сохранено" : "Работа добавлена",
@@ -100,8 +100,14 @@ export async function deleteCase(caseId: string): Promise<ActionResult> {
     const parsed = z.string().cuid().safeParse(caseId);
     if (!parsed.success) return { ok: false, error: "Некорректные данные" };
 
+    const existing = await prisma.portfolioCase.findUnique({
+      where: { id: parsed.data },
+      select: { imageUrl: true },
+    });
     await prisma.portfolioCase.deleteMany({ where: { id: parsed.data } });
-    revalidatePublic();
+    if (existing) await deleteImage(existing.imageUrl);
+
+    revalidateAll();
     return { ok: true };
   });
 }

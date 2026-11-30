@@ -75,5 +75,5 @@ export async function login(
 
 export async function logout(): Promise<void> {
   await destroySession();
-  redirect("/d-panel");
+  redirect("/d-panel/login");
 }

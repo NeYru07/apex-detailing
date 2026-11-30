@@ -24,7 +24,13 @@ const price = z
   .regex(/^\d{1,8}$/, "Только цифры")
   .transform(Number);
 
-const baseFields = {
+const common = {
+  category: z.enum(CATEGORY_KEYS),
+  exclusiveGroup: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9-]{0,40}$/, "Только латиница, цифры и дефис")
+    .transform((v) => v || null),
   description: z
     .string()
     .trim()
@@ -50,9 +56,8 @@ const ascendIssue = {
 };
 
 const updateSchema = z
-  .object({ id: z.string().cuid(), ...baseFields })
+  .object({ id: z.string().cuid(), ...common })
   .refine(pricesAscend, ascendIssue);
-
 const createSchema = z
   .object({
     title: z
@@ -60,29 +65,25 @@ const createSchema = z
       .trim()
       .min(2, "Укажите название")
       .max(60, "Не более 60 символов"),
-    category: z.enum(CATEGORY_KEYS),
-    exclusiveGroup: z
-      .string()
-      .trim()
-      .regex(/^[a-z0-9-]{0,40}$/, "Только латиница, цифры и дефис")
-      .transform((v) => v || null),
-    ...baseFields,
+    ...common,
   })
   .refine(pricesAscend, ascendIssue);
 
-function revalidatePublic() {
+function revalidateAll() {
   revalidatePath("/");
   revalidatePath("/services");
-  revalidatePath("/d-panel");
+  revalidatePath("/d-panel", "layout");
 }
 
-const priceInputs = (formData: FormData) => ({
-  description: formData.get("description"),
-  priceClass1: formData.get("priceClass1"),
-  priceClass2: formData.get("priceClass2"),
-  priceClass3: formData.get("priceClass3"),
-  duration: formData.get("duration"),
-  isPopular: formData.get("isPopular") === "on",
+const inputs = (fd: FormData) => ({
+  category: fd.get("category"),
+  exclusiveGroup: fd.get("exclusiveGroup") ?? "",
+  description: fd.get("description"),
+  priceClass1: fd.get("priceClass1"),
+  priceClass2: fd.get("priceClass2"),
+  priceClass3: fd.get("priceClass3"),
+  duration: fd.get("duration"),
+  isPopular: fd.get("isPopular") === "on",
 });
 
 export async function updateService(
@@ -92,13 +93,14 @@ export async function updateService(
   return adminFormAction(async () => {
     const parsed = updateSchema.safeParse({
       id: formData.get("id"),
-      ...priceInputs(formData),
+      ...inputs(formData),
     });
     if (!parsed.success) {
       return {
         status: "error",
         message: "Проверьте поля",
         fieldErrors: fieldErrorsFrom(parsed.error),
+        values: rawValues(formData),
       };
     }
 
@@ -106,7 +108,7 @@ export async function updateService(
     const { count } = await prisma.service.updateMany({ where: { id }, data });
     if (count === 0) return { status: "error", message: "Услуга не найдена" };
 
-    revalidatePublic();
+    revalidateAll();
     return { status: "success", message: "Сохранено" };
   });
 }
@@ -118,9 +120,7 @@ export async function createService(
   return adminFormAction(async () => {
     const parsed = createSchema.safeParse({
       title: formData.get("title"),
-      category: formData.get("category"),
-      exclusiveGroup: formData.get("exclusiveGroup") ?? "",
-      ...priceInputs(formData),
+      ...inputs(formData),
     });
     if (!parsed.success) {
       return {
@@ -131,7 +131,6 @@ export async function createService(
       };
     }
 
-    // по названию главная находит услуги для комплексов, поэтому оно уникально
     const exists = await prisma.service.findFirst({
       where: { title: parsed.data.title },
       select: { id: true },
@@ -146,7 +145,7 @@ export async function createService(
     }
 
     await prisma.service.create({ data: parsed.data });
-    revalidatePublic();
+    revalidateAll();
     return { status: "success", message: "Услуга добавлена" };
   });
 }
@@ -157,7 +156,7 @@ export async function deleteService(serviceId: string): Promise<ActionResult> {
     if (!parsed.success) return { ok: false, error: "Некорректные данные" };
 
     await prisma.service.deleteMany({ where: { id: parsed.data } });
-    revalidatePublic();
+    revalidateAll();
     return { ok: true };
   });
 }
