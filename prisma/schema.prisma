@@ -64,10 +64,54 @@ model Booking {
   @@index([status, createdAt])
 }
 
-model LoginAttempt {
+enum AdminRole {
+  OWNER
+  ADMIN
+}
+
+enum AdminStatus {
+  UNVERIFIED
+  PENDING
+  ACTIVE
+}
+
+enum CodePurpose {
+  REGISTER
+  RESET_PASSWORD
+  CHANGE_EMAIL
+}
+
+model Admin {
+  id             String      @id @default(cuid())
+  username       String      @unique
+  email          String      @unique
+  passwordHash   String
+  role           AdminRole   @default(ADMIN)
+  status         AdminStatus @default(UNVERIFIED)
+  sessionVersion Int         @default(0)
+  createdAt      DateTime    @default(now())
+
+  @@index([status, createdAt])
+}
+
+model VerificationCode {
+  id        String      @id @default(cuid())
+  email     String
+  purpose   CodePurpose
+  adminId   String?
+  codeHash  String
+  attempts  Int         @default(0)
+  expiresAt DateTime
+  createdAt DateTime    @default(now())
+
+  @@index([email, purpose])
+}
+
+model RateLimitHit {
   id        String   @id @default(cuid())
-  ipHash    String
+  scope     String
+  key       String
   createdAt DateTime @default(now())
 
-  @@index([ipHash, createdAt])
+  @@index([scope, key, createdAt])
 }

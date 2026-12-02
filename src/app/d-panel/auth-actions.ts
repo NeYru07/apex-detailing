@@ -1,9 +1,15 @@
 "use server";
 
-import { createHash, timingSafeEqual } from "node:crypto";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { ensureOwner } from "@/lib/auth/owner";
+import { burnPasswordCheck, verifyPassword } from "@/lib/auth/password";
+import {
+  clearHits,
+  clientIp,
+  isLimited,
+  recordHit,
+} from "@/lib/auth/rate-limit";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
@@ -12,64 +18,58 @@ export interface LoginState {
 }
 
 const WINDOW_MS = 15 * 60 * 1000;
-const MAX_FAILED_PER_IP = 5;
 
-const sha256 = (value: string) => createHash("sha256").update(value).digest();
-
-/** SHA-256 даёт буферы одинаковой длины: timingSafeEqual не бросает и не выдаёт длину пароля */
-function passwordMatches(input: string, expected: string): boolean {
-  return timingSafeEqual(sha256(input), sha256(expected));
-}
-
-/** IP хранится только в виде хеша */
-async function clientKey(): Promise<string> {
-  const h = await headers();
-  const ip =
-    h.get("x-real-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown";
-  return createHash("sha256")
-    .update(`${ip}|${process.env.SESSION_SECRET}`)
-    .digest("hex");
-}
+const loginSchema = z.object({
+  identifier: z.string().trim().toLowerCase().min(1).max(254),
+  password: z.string().min(1).max(128),
+});
 
 export async function login(
   _prev: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const parsed = z.object({ password: z.string().min(1).max(200) }).safeParse({
+  const parsed = loginSchema.safeParse({
+    identifier: formData.get("identifier"),
     password: formData.get("password"),
   });
-  if (!parsed.success) return { error: "Введите пароль" };
+  if (!parsed.success) return { error: "Введите логин и пароль" };
+  const { identifier, password } = parsed.data;
 
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || expected.length < 12 || !process.env.SESSION_SECRET) {
-    console.error(
-      "[auth] Задайте ADMIN_PASSWORD (от 12 символов) и SESSION_SECRET",
-    );
-    return { error: "Вход временно недоступен" };
-  }
+  await ensureOwner();
 
-  const ipHash = await clientKey();
-  const failed = await prisma.loginAttempt.count({
-    where: { ipHash, createdAt: { gte: new Date(Date.now() - WINDOW_MS) } },
-  });
-  if (failed >= MAX_FAILED_PER_IP) {
+  // лимит и по IP, и по самому логину: перебор с разных адресов тоже упирается в предел
+  const ip = await clientIp();
+  if (
+    (await isLimited("login-ip", ip, 8, WINDOW_MS)) ||
+    (await isLimited("login-id", identifier, 10, WINDOW_MS))
+  ) {
     return { error: "Слишком много попыток. Повторите через 15 минут." };
   }
 
-  if (!passwordMatches(parsed.data.password, expected)) {
+  // в логине нет «@», в почте он обязателен, поэтому совпадения между ними невозможны
+  const admin = await prisma.admin.findFirst({
+    where: { OR: [{ username: identifier }, { email: identifier }] },
+  });
+  const valid = admin
+    ? await verifyPassword(password, admin.passwordHash)
+    : (await burnPasswordCheck(password), false);
+
+  if (!admin || !valid) {
     await Promise.all([
-      prisma.loginAttempt.create({ data: { ipHash } }),
-      prisma.loginAttempt.deleteMany({
-        where: { createdAt: { lt: new Date(Date.now() - 24 * 3600 * 1000) } },
-      }),
+      recordHit("login-ip", ip),
+      recordHit("login-id", identifier),
     ]);
-    return { error: "Неверный пароль" };
+    return { error: "Неверный логин или пароль" };
   }
 
-  await prisma.loginAttempt.deleteMany({ where: { ipHash } });
-  await createSession();
+  // статус раскрываем только тому, кто знает пароль
+  if (admin.status === "UNVERIFIED")
+    return { error: "Почта не подтверждена. Пройдите регистрацию заново." };
+  if (admin.status === "PENDING")
+    return { error: "Заявка ожидает подтверждения главным администратором." };
+
+  await clearHits("login-id", identifier);
+  await createSession(admin);
   redirect("/d-panel");
 }
 

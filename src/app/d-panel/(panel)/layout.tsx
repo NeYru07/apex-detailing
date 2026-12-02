@@ -10,13 +10,26 @@ export default async function PanelLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
-  const newCount = await prisma.booking.count({ where: { status: "NEW" } });
+  const session = await requireAdmin();
+  const isOwner = session.role === "OWNER";
+
+  const [newBookings, pendingAdmins] = await Promise.all([
+    prisma.booking.count({ where: { status: "NEW" } }),
+    isOwner ? prisma.admin.count({ where: { status: "PENDING" } }) : 0,
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl px-6 pb-24 pt-10">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-2xl">Панель управления</h1>
+        <div>
+          <h1 className="font-display text-2xl">Панель управления</h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            {session.username}
+            <span className="ml-2 rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-zinc-300">
+              {isOwner ? "Владелец" : "Администратор"}
+            </span>
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <Link
             href="/"
@@ -38,7 +51,11 @@ export default async function PanelLayout({
       </header>
 
       <div className="mt-8">
-        <AdminNav newCount={newCount} />
+        <AdminNav
+          newBookings={newBookings}
+          pendingAdmins={pendingAdmins}
+          isOwner={isOwner}
+        />
       </div>
 
       <div className="mt-8">{children}</div>
